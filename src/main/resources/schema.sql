@@ -1,0 +1,39 @@
+CREATE TABLE IF NOT EXISTS product (
+id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+sku VARCHAR(50) NOT NULL UNIQUE,
+name VARCHAR(150) NOT NULL,
+description VARCHAR(500)
+);
+
+CREATE TABLE IF NOT EXISTS stock_ledger (
+id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+sku VARCHAR(50) NOT NULL,
+quantity BIGINT NOT NULL,
+direction VARCHAR(10) NOT NULL,
+delivery_id VARCHAR(100),
+created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+CONSTRAINT fk_stock_ledger_product
+FOREIGN KEY (sku) REFERENCES product(sku),
+
+CONSTRAINT chk_stock_ledger_quantity
+CHECK (quantity > 0),
+
+CONSTRAINT chk_stock_ledger_direction
+CHECK (direction IN ('in', 'out'))
+);
+
+CREATE TABLE IF NOT EXISTS reservation (
+id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+sku VARCHAR(50) NOT NULL,
+quantity BIGINT NOT NULL,
+status VARCHAR(20) NOT NULL,
+created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+expires_at TIMESTAMP NOT NULL,
+
+CONSTRAINT fk_reservation_product
+FOREIGN KEY (sku) REFERENCES product(sku),
+
+CONSTRAINT chk_reservation_quantity
+CHECK (quantity > 0)
+);
